@@ -103,7 +103,7 @@ progress::-webkit-progress-value { border-radius: 20px; background: var(--green)
 .empty-state p { margin-bottom: 4px; color: var(--ink); font-size: 13px; font-weight: 700; }
 .empty-state span:last-child { font-size: 11px; }
 .video-library { display: grid; gap: 13px; }
-.video-card { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 19px; align-items: center; padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.video-card { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 19px; align-items: center; padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .video-info { min-width: 0; }
 .video-info h3 { overflow: hidden; margin: 0 0 5px; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .video-date { margin: 0 0 12px; color: var(--muted); font-size: 10px; }
@@ -113,7 +113,7 @@ progress::-webkit-progress-value { border-radius: 20px; background: var(--green)
 .small-button:hover { border-color: #b8c6b8; background: #f6f8f3; }
 .small-button.danger { color: #98645a; }
 .qr-frame { display: grid; justify-items: center; gap: 6px; }
-.qr-canvas { width: 112px; height: 112px; padding: 5px; border: 1px solid #efede7; border-radius: 7px; background: white; }
+.qr-canvas { width: 180px; height: 180px; padding: 5px; border: 1px solid #efede7; border-radius: 7px; background: white; }
 .qr-canvas canvas, .qr-canvas img { display: block; width: 100% !important; height: 100% !important; }
 .qr-caption { color: var(--muted); font-size: 9px; }
 
@@ -149,8 +149,8 @@ body.viewer-mode .notice:not(:empty) { position: fixed; right: 12px; bottom: 12p
   .video-link-form { grid-template-columns: 1fr; }
   .video-link-form .field:first-child, .link-submit { grid-column: auto; }
   .settings-submit { width: 100%; }
-  .video-card { grid-template-columns: minmax(0, 1fr) 96px; gap: 9px; padding: 12px; }
-  .qr-canvas { width: 89px; height: 89px; }
+  .video-card { grid-template-columns: minmax(0, 1fr) 140px; gap: 9px; padding: 12px; }
+  .qr-canvas { width: 128px; height: 128px; }
   .qr-caption { font-size: 8px; }
   .video-actions { gap: 6px; }
   .small-button { padding: 0 8px; }

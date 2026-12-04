@@ -198,8 +198,8 @@ function renderLibrary(videos) {
       try {
         new QRCode(qrContainer, {
           text: shareUrl,
-          width: 112,
-          height: 112,
+          width: 180,
+          height: 180,
           correctLevel: QRCode.CorrectLevel.M
         });
         const qrImage = qrContainer.querySelector("canvas, img");
@@ -271,15 +271,12 @@ function showVideoViewer() {
 
 document.querySelector("#soundToggle").addEventListener("click", (event) => {
   const button = event.currentTarget;
-  const isMuted = button.getAttribute("aria-pressed") !== "true";
   const youtubePlayer = document.querySelector("#youtubePlayer");
-  const command = isMuted ? "unMute" : "mute";
   youtubePlayer.contentWindow.postMessage(
-    JSON.stringify({ event: "command", func: command, args: [] }),
+    JSON.stringify({ event: "command", func: "unMute", args: [] }),
     "https://www.youtube-nocookie.com"
   );
-  button.setAttribute("aria-pressed", String(isMuted));
-  button.textContent = isMuted ? "Tắt tiếng" : "Bật tiếng";
+  button.hidden = true;
 });
 
 document.querySelector("#videoLinkForm").addEventListener("submit", (event) => {
