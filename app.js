@@ -82,6 +82,74 @@ function getShareUrl(video) {
   return shareUrl.toString();
 }
 
+function loadYouTubeThumbnail(videoId) {
+  return new Promise((resolve, reject) => {
+    const thumbnail = new Image();
+    thumbnail.crossOrigin = "anonymous";
+    thumbnail.onload = () => resolve(thumbnail);
+    thumbnail.onerror = () => reject(new Error("Không tải được ảnh thu nhỏ của video."));
+    thumbnail.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  });
+}
+
+async function createFramedQrImage(thumbnail, qrImage) {
+  if (qrImage instanceof HTMLImageElement) await qrImage.decode();
+
+  const width = 720;
+  const border = 24;
+  const thumbnailWidth = width - border * 2;
+  const thumbnailHeight = thumbnailWidth * 9 / 16;
+  const qrSize = 260;
+  const qrTop = border + thumbnailHeight + 24;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = qrTop + qrSize + border;
+
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Không thể tạo ảnh PNG.");
+
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  const sourceAspect = thumbnail.width / thumbnail.height;
+  const targetAspect = thumbnailWidth / thumbnailHeight;
+  let sourceX = 0;
+  let sourceY = 0;
+  let sourceWidth = thumbnail.width;
+  let sourceHeight = thumbnail.height;
+  if (sourceAspect > targetAspect) {
+    sourceWidth = thumbnail.height * targetAspect;
+    sourceX = (thumbnail.width - sourceWidth) / 2;
+  } else {
+    sourceHeight = thumbnail.width / targetAspect;
+    sourceY = (thumbnail.height - sourceHeight) / 2;
+  }
+  context.drawImage(
+    thumbnail,
+    sourceX, sourceY, sourceWidth, sourceHeight,
+    border, border, thumbnailWidth, thumbnailHeight
+  );
+
+  const playRadius = 48;
+  const centerX = width / 2;
+  const centerY = border + thumbnailHeight / 2;
+  context.beginPath();
+  context.arc(centerX, centerY, playRadius, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 255, 255, 0.9)";
+  context.fill();
+  context.beginPath();
+  context.moveTo(centerX - 13, centerY - 21);
+  context.lineTo(centerX + 21, centerY);
+  context.lineTo(centerX - 13, centerY + 21);
+  context.closePath();
+  context.fillStyle = "#355c4b";
+  context.fill();
+
+  context.imageSmoothingEnabled = false;
+  context.drawImage(qrImage, (width - qrSize) / 2, qrTop, qrSize, qrSize);
+  return canvas.toDataURL("image/png");
+}
+
 function saveVideo(video) {
   const videos = readVideos().filter((savedVideo) => savedVideo.id !== video.id);
   videos.unshift(video);
@@ -187,10 +255,15 @@ function renderLibrary(videos) {
     qrCaption.textContent = "Quét để xem video";
     const downloadLink = document.createElement("a");
     downloadLink.className = "small-button";
-    downloadLink.textContent = "Tải PNG";
+    downloadLink.textContent = "Tải QR PNG";
     downloadLink.download = `album-qr-${video.id}.png`;
     downloadLink.hidden = true;
-    qrFrame.append(qrContainer, qrCaption, downloadLink);
+    const framedDownloadLink = document.createElement("a");
+    framedDownloadLink.className = "small-button";
+    framedDownloadLink.textContent = "Tải ảnh khung";
+    framedDownloadLink.download = `album-qr-khung-${video.id}.png`;
+    framedDownloadLink.hidden = true;
+    qrFrame.append(qrContainer, qrCaption, downloadLink, framedDownloadLink);
     card.append(info, qrFrame);
     videoLibrary.append(card);
 
@@ -209,6 +282,19 @@ function renderLibrary(videos) {
         if (!imageData) throw new Error("QR image was not generated.");
         downloadLink.href = imageData;
         downloadLink.hidden = false;
+        if (video.youtubeId) {
+          loadYouTubeThumbnail(video.youtubeId)
+            .then(async (thumbnail) => {
+              if (!framedDownloadLink.isConnected) return;
+              framedDownloadLink.href = await createFramedQrImage(thumbnail, qrImage);
+              framedDownloadLink.hidden = false;
+            })
+            .catch(() => {
+              if (framedDownloadLink.isConnected) {
+                setMessage(uploadStatus, `Không tải được ảnh thu nhỏ cho "${video.name}". Bạn vẫn có thể tải riêng mã QR.`, true);
+              }
+            });
+        }
       } catch (error) {
         qrCaption.textContent = "Không thể tạo QR";
         setMessage(uploadStatus, `Không thể tạo mã QR cho ${video.name}. Hãy tải lại trang và thử lại.`, true);
