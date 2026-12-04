@@ -229,6 +229,7 @@ function showVideoViewer() {
   const hero = document.querySelector(".hero");
   const videoElement = document.querySelector("#memoryVideo");
   const youtubePlayer = document.querySelector("#youtubePlayer");
+  const soundToggle = document.querySelector("#soundToggle");
   const viewerMessage = document.querySelector("#viewerMessage");
   document.body.classList.add("viewer-mode");
   viewer.hidden = false;
@@ -238,7 +239,21 @@ function showVideoViewer() {
   youtubePlayer.hidden = true;
 
   if (isYouTubeVideoId(requestedVideo)) {
-    youtubePlayer.src = `https://www.youtube-nocookie.com/embed/${requestedVideo}?rel=0`;
+    const playerUrl = new URL(`https://www.youtube-nocookie.com/embed/${requestedVideo}`);
+    playerUrl.search = new URLSearchParams({
+      autoplay: "1",
+      controls: "0",
+      enablejsapi: "1",
+      modestbranding: "1",
+      mute: "1",
+      playsinline: "1",
+      rel: "0",
+      origin: window.location.origin
+    });
+    youtubePlayer.addEventListener("load", () => {
+      soundToggle.hidden = false;
+    }, { once: true });
+    youtubePlayer.src = playerUrl.toString();
     youtubePlayer.hidden = false;
   } else if (isCloudinaryVideoUrl(requestedVideo)) {
     videoElement.src = requestedVideo;
@@ -253,6 +268,19 @@ function showVideoViewer() {
 
   document.title = "Video kỷ niệm — Album QR";
 }
+
+document.querySelector("#soundToggle").addEventListener("click", (event) => {
+  const button = event.currentTarget;
+  const isMuted = button.getAttribute("aria-pressed") !== "true";
+  const youtubePlayer = document.querySelector("#youtubePlayer");
+  const command = isMuted ? "unMute" : "mute";
+  youtubePlayer.contentWindow.postMessage(
+    JSON.stringify({ event: "command", func: command, args: [] }),
+    "https://www.youtube-nocookie.com"
+  );
+  button.setAttribute("aria-pressed", String(isMuted));
+  button.textContent = isMuted ? "Tắt tiếng" : "Bật tiếng";
+});
 
 document.querySelector("#videoLinkForm").addEventListener("submit", (event) => {
   event.preventDefault();

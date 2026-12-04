@@ -13,6 +13,8 @@ Hỗ trợ link `youtube.com/watch?v=...`, `youtu.be/...`, YouTube Shorts, lives
 
 **Lưu ý quyền riêng tư:** Unlisted không xuất hiện trong tìm kiếm công khai nhưng bất kỳ ai có link hoặc QR đều có thể xem và chia sẻ lại. Không dùng link Unlisted cho video cần giữ riêng tư; hãy chọn **Private** nếu chỉ muốn những tài khoản được chỉ định xem.
 
+Khi quét QR, video YouTube tự chạy ở chế độ im lặng; chạm **Bật tiếng** để nghe âm thanh. Trình duyệt thường không cho phép video tự phát có tiếng. YouTube vẫn có thể hiển thị nhận diện hoặc thành phần giao diện riêng mà website không thể loại bỏ hoàn toàn.
+
 Danh sách QR được lưu trong trình duyệt đang dùng; nó không đồng bộ giữa các thiết bị. Xóa một mục trong danh sách không xóa video trên YouTube. Các QR Cloudinary đã tạo trước đây vẫn phát được.
 
 Thư viện QR được tải từ jsDelivr, vì vậy cần Internet để tạo mã QR. Trình phát video nhúng được phục vụ bởi YouTube.
