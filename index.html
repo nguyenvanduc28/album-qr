@@ -4,15 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f3ed">
-    <meta name="description" content="Tải video lên YouTube ở chế độ không công khai và tạo mã QR để lưu vào album ảnh của bạn.">
+    <meta name="description" content="Dán link video YouTube không công khai để tạo mã QR kỷ niệm.">
     <title>Album QR — Video kỷ niệm</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=youtube-upload-v1">
-    <script src="https://accounts.google.com/gsi/client" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=paste-youtube-link-v1">
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
-    <script src="./app.js?v=youtube-upload-v1" defer></script>
+    <script src="./app.js?v=paste-youtube-link-v1" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -28,7 +27,7 @@
         <section class="hero" aria-labelledby="pageTitle">
           <p class="eyebrow">LƯU GIỮ NHỮNG KHOẢNH KHẮC</p>
           <h1 id="pageTitle">Một chiếc QR,<br><em>cả cuốn phim kỷ niệm.</em></h1>
-          <p class="hero-copy">Tải video lên YouTube ở chế độ không công khai, tạo mã QR và đặt cạnh những tấm ảnh trong album của bạn.</p>
+          <p class="hero-copy">Dán link video YouTube không công khai, tạo mã QR và đặt cạnh những tấm ảnh trong album của bạn.</p>
           <div class="hero-decoration" aria-hidden="true"><span>✳</span></div>
         </section>
 
@@ -42,57 +41,32 @@
           <section class="card setup-card" aria-labelledby="setupTitle">
             <div class="section-title-row">
               <div>
-                <p class="eyebrow">BƯỚC 1 · KẾT NỐI KÊNH</p>
-                <h2 id="setupTitle">Tài khoản YouTube</h2>
+                <p class="eyebrow">THÊM VIDEO VÀO ALBUM</p>
+                <h2 id="setupTitle">Dán link YouTube</h2>
               </div>
               <span class="step-number">01</span>
             </div>
-            <p class="section-intro">Video được tải trực tiếp lên kênh YouTube mà bạn cấp quyền. Hãy dùng Google OAuth Client ID; API key YouTube không có quyền tải video lên.</p>
-
-            <form id="settingsForm" class="settings-grid youtube-settings">
+            <p class="section-intro">Tải video lên YouTube trước ở chế độ <strong>Không công khai (Unlisted)</strong>, rồi dán link tại đây để tạo QR.</p>
+            <form id="videoLinkForm" class="video-link-form">
               <label class="field">
-                <span>Google OAuth Client ID</span>
-                <input id="clientId" name="clientId" autocomplete="off" placeholder="...apps.googleusercontent.com" required>
+                <span>Link video YouTube</span>
+                <input id="youtubeUrl" name="youtubeUrl" type="url" autocomplete="url" placeholder="https://www.youtube.com/watch?v=..." required>
               </label>
-              <button class="button button-outline settings-submit" type="submit">Lưu cấu hình</button>
+              <label class="field">
+                <span>Tên hiển thị trong album (không bắt buộc)</span>
+                <input id="videoName" name="videoName" maxlength="120" autocomplete="off" placeholder="Ví dụ: Sinh nhật của mẹ">
+              </label>
+              <button class="button button-primary link-submit" type="submit">Thêm video &amp; tạo QR <span aria-hidden="true">↗</span></button>
             </form>
-
             <details class="help-details">
-              <summary>Cách cấu hình YouTube để tải video</summary>
+              <summary>Cách lấy link video Unlisted</summary>
               <ol>
-                <li>Trong Google Cloud Console, tạo project và bật <strong>YouTube Data API v3</strong>.</li>
-                <li>Cấu hình màn hình đồng ý OAuth, sau đó tạo OAuth Client ID loại <strong>Web application</strong>.</li>
-                <li>Thêm origin <strong>https://nguyenvanduc28.github.io</strong> vào Authorized JavaScript origins. Nếu thử trên localhost, thêm origin localhost riêng.</li>
-                <li>Dán Client ID vào đây. Không nhập Client Secret hay API key; việc tải video cần bạn đăng nhập Google và cấp quyền YouTube.</li>
+                <li>Trong YouTube Studio, tải video lên và đặt chế độ hiển thị là <strong>Không công khai (Unlisted)</strong>.</li>
+                <li>Mở video trên YouTube, nhấn <strong>Chia sẻ → Sao chép đường liên kết</strong>.</li>
+                <li>Dán link vào ô trên. Hỗ trợ link youtube.com/watch, youtu.be, shorts và link nhúng YouTube.</li>
               </ol>
-              <p>Video được đặt ở chế độ <strong>Không công khai (Unlisted)</strong>: không hiện trong kết quả tìm kiếm, nhưng bất kỳ ai có link hoặc QR đều xem được. Google có thể yêu cầu xác minh ứng dụng OAuth trước khi cho phép người dùng ngoài danh sách thử nghiệm tải video.</p>
-              <p>Tài khoản YouTube cần được xác minh để tải video dài hơn 15 phút. YouTube vẫn áp dụng giới hạn dung lượng, thời lượng và quota tải lên.</p>
+              <p>Unlisted không xuất hiện trong tìm kiếm công khai, nhưng bất kỳ ai có link hoặc QR đều có thể xem và chia sẻ lại. Đây không phải chế độ Riêng tư (Private).</p>
             </details>
-            <p id="settingsStatus" class="status-message" role="status" aria-live="polite"></p>
-          </section>
-
-          <section class="card upload-card" aria-labelledby="uploadTitle">
-            <div class="section-title-row">
-              <div>
-                <p class="eyebrow">BƯỚC 2 · THÊM KHOẢNH KHẮC</p>
-                <h2 id="uploadTitle">Tải video lên</h2>
-              </div>
-              <span class="step-number">02</span>
-            </div>
-            <form id="uploadForm">
-              <label class="dropzone" for="videoFile">
-                <span class="upload-icon" aria-hidden="true">↑</span>
-                <span class="dropzone-title">Chọn video từ thiết bị</span>
-                <span class="dropzone-copy">Tải trực tiếp lên YouTube theo từng phần, hỗ trợ video dung lượng lớn</span>
-                <span id="selectedFile" class="selected-file">Chưa chọn tệp</span>
-              </label>
-              <input id="videoFile" name="videoFile" type="file" accept="video/*" hidden required>
-              <button id="uploadButton" class="button button-primary upload-button" type="submit">Tải lên YouTube &amp; tạo QR <span aria-hidden="true">↗</span></button>
-            </form>
-            <div id="uploadProgress" class="progress-wrap" hidden>
-              <div class="progress-label"><span id="progressLabel">Đang tải video lên…</span><span id="progressValue">0%</span></div>
-              <progress id="progressBar" max="100" value="0">0%</progress>
-            </div>
             <p id="uploadStatus" class="status-message" role="status" aria-live="polite"></p>
           </section>
 
