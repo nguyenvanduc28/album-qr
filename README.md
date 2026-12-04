@@ -1,28 +1,34 @@
 # Album QR
 
-Trang web tĩnh để tải video lên Cloudinary và tạo mã QR dẫn đến trang phát video. Ứng dụng chạy trên GitHub Pages; không cần máy chủ riêng.
+Trang web tĩnh tải video trực tiếp lên kênh YouTube của bạn ở chế độ **Không công khai (Unlisted)**, sau đó tạo mã QR mở trang phát video toàn màn hình. Website chạy trên GitHub Pages, không cần máy chủ riêng.
 
-## Cấu hình Cloudinary
+## Cấu hình Google Cloud và YouTube
 
-1. Tạo tài khoản Cloudinary và lấy **Cloud name** trong Cloudinary Console.
-2. Vào **Settings → Upload → Upload presets**, tạo preset và đặt **Signing Mode** thành **Unsigned**.
-3. Nên giới hạn loại tệp video và dung lượng tối đa trong preset.
-4. Mở trang web, nhập Cloud name cùng tên preset. Hai giá trị được lưu trong `localStorage` của trình duyệt đang dùng.
+1. Tạo hoặc chọn một project trong [Google Cloud Console](https://console.cloud.google.com/).
+2. Bật **YouTube Data API v3** cho project.
+3. Cấu hình Google Auth Platform/OAuth consent screen và thêm scope `https://www.googleapis.com/auth/youtube.upload`.
+4. Tạo OAuth Client ID loại **Web application**.
+5. Thêm `https://nguyenvanduc28.github.io` vào **Authorized JavaScript origins** của OAuth Client ID. Khi phát triển local, thêm origin local riêng, ví dụ `http://localhost:8765`.
+6. Nhập OAuth Client ID (đuôi `apps.googleusercontent.com`) trên website, chọn video và đăng nhập Google để cấp quyền tải lên.
 
-Không nhập API Secret vào ứng dụng. Mã frontend và mọi thông tin cấu hình trên trang GitHub Pages đều công khai; unsigned preset là phương thức tải trực tiếp không cần API Secret.
+**API key không thể tải video lên.** Việc tải video yêu cầu OAuth Client ID và người dùng phải đăng nhập/cấp quyền. Không nhập Client Secret vào trang web. OAuth Client ID là thông tin công khai; access token chỉ được giữ tạm trong bộ nhớ của tab và không được lưu vào localStorage.
 
-## Sử dụng
+Google có thể yêu cầu xác minh ứng dụng OAuth trước khi người dùng ngoài danh sách thử nghiệm được cấp quyền. Với ứng dụng đang ở trạng thái Testing, hãy thêm tài khoản Google của bạn làm test user trong OAuth consent screen.
 
-Chọn video rồi nhấn **Tải video & tạo QR**. Sau khi tải thành công, trang tạo QR riêng và lưu danh sách video trên thiết bị. Có thể mở video, sao chép đường dẫn, tải ảnh QR PNG hoặc xóa một video khỏi danh sách cục bộ.
+## Tải video và tạo QR
 
-Mã QR mở chính trang GitHub Pages với đường dẫn Cloudinary trong tham số URL. Video được phục vụ từ Cloudinary; danh sách lịch sử chỉ nằm trên trình duyệt đã tải video lên. Xóa mục trong danh sách không xóa video khỏi Cloudinary.
+Video được tải theo từng phần bằng YouTube resumable upload, hỗ trợ các video lớn hơn giới hạn của gói Cloudinary. YouTube áp dụng giới hạn dịch vụ/tài khoản và quota của project; trang không thể vượt qua các giới hạn đó.
 
-Thư viện tạo QR được tải từ jsDelivr, vì vậy cần Internet để tạo mã QR. Google Fonts cũng được dùng để hiển thị kiểu chữ của trang.
+Tài khoản YouTube cần được xác minh để tải video dài hơn 15 phút. Giới hạn tối đa của YouTube Data API là 256 GiB mỗi video; giới hạn thời lượng và quota của YouTube vẫn được áp dụng.
+
+Video được đặt ở chế độ **Unlisted**: không xuất hiện công khai trong kết quả tìm kiếm, nhưng bất kỳ ai có link hoặc QR đều có thể xem và chia sẻ lại. Đây không phải chế độ Private. QR mở trang GitHub Pages tối giản với trình phát nhúng YouTube.
+
+Danh sách, QR và cấu hình Client ID chỉ được lưu trong trình duyệt hiện tại. Video thuộc về kênh YouTube đã cấp quyền. Xóa video khỏi danh sách chỉ xóa mục cục bộ, không xóa video trên YouTube. Nếu việc tải bị gián đoạn, giữ nguyên tab và nhấn **Tiếp tục tải lên** để kiểm tra phần YouTube đã nhận.
+
+Các video Cloudinary đã tạo trước đây vẫn được hỗ trợ bằng đường dẫn QR cũ. Thư viện tạo QR và Google Identity Services được tải từ Internet.
 
 ## GitHub Pages
 
-Workflow trong `.github/workflows/pages.yml` tự build và deploy trang khi có thay đổi trên nhánh `main`. Trong repository settings, đặt **Settings → Pages → Build and deployment → Source** thành **GitHub Actions**.
+Workflow `.github/workflows/pages.yml` tự deploy khi có thay đổi trên nhánh `main`. Nguồn GitHub Pages cần đặt thành **GitHub Actions** trong **Settings → Pages → Build and deployment → Source**.
 
-Sau khi deploy, trang có địa chỉ:
-
-`https://nguyenvanduc28.github.io/album-qr/`
+Website: `https://nguyenvanduc28.github.io/album-qr/`
