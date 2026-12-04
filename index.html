@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3ed">
+    <meta name="description" content="Tải video lên Cloudinary và tạo mã QR để lưu vào album ảnh của bạn.">
+    <title>Album QR — Video kỷ niệm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Album QR, về trang chủ">
+          <span class="brand-mark" aria-hidden="true">AQ</span>
+          <span>album<span class="brand-light">.qr</span></span>
+        </a>
+        <span class="topbar-note"><span class="status-dot"></span> Kỷ niệm của bạn, luôn sẵn sàng</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="pageTitle">
+          <p class="eyebrow">LƯU GIỮ NHỮNG KHOẢNH KHẮC</p>
+          <h1 id="pageTitle">Một chiếc QR,<br><em>cả cuốn phim kỷ niệm.</em></h1>
+          <p class="hero-copy">Tải video lên Cloudinary, tạo mã QR và đặt cạnh những tấm ảnh trong album của bạn.</p>
+          <div class="hero-decoration" aria-hidden="true"><span>✳</span></div>
+        </section>
+
+        <section id="viewer" class="viewer card" hidden aria-labelledby="viewerTitle">
+          <a class="text-link back-link" href="./">← Tạo mã QR khác</a>
+          <p class="eyebrow">MỘT KHOẢNH KHẮC ĐƯỢC GỬI TẶNG</p>
+          <h1 id="viewerTitle" class="viewer-title">Video kỷ niệm</h1>
+          <video id="memoryVideo" class="memory-video" controls playsinline preload="metadata">
+            Trình duyệt của bạn không hỗ trợ phát video.
+          </video>
+          <p id="viewerMessage" class="notice" role="status"></p>
+        </section>
+
+        <div id="manager">
+          <section class="card setup-card" aria-labelledby="setupTitle">
+            <div class="section-title-row">
+              <div>
+                <p class="eyebrow">BƯỚC 1 · KẾT NỐI LƯU TRỮ</p>
+                <h2 id="setupTitle">Cloudinary của bạn</h2>
+              </div>
+              <span class="step-number">01</span>
+            </div>
+            <p class="section-intro">Video được tải thẳng từ trình duyệt lên Cloudinary của bạn. Thông tin cấu hình chỉ được lưu trên thiết bị này.</p>
+
+            <form id="settingsForm" class="settings-grid">
+              <label class="field">
+                <span>Cloud name</span>
+                <input id="cloudName" name="cloudName" autocomplete="off" placeholder="vd: ten-cloud-cua-ban" required>
+              </label>
+              <label class="field">
+                <span>Unsigned upload preset</span>
+                <input id="uploadPreset" name="uploadPreset" autocomplete="off" placeholder="vd: album_video" required>
+              </label>
+              <button class="button button-outline settings-submit" type="submit">Lưu cấu hình</button>
+            </form>
+
+            <details class="help-details">
+              <summary>Cách lấy thông tin Cloudinary</summary>
+              <ol>
+                <li>Trong Cloudinary Console, lấy <strong>Cloud name</strong> ở phần thông tin tài khoản.</li>
+                <li>Mở <strong>Settings → Upload → Upload presets</strong>, tạo preset mới và bật <strong>Signing Mode: Unsigned</strong>.</li>
+                <li>Dán Cloud name và tên preset vào đây. Không nhập API Secret vào website.</li>
+              </ol>
+              <p>Preset unsigned cho phép tải lên mà không cần API Secret. Hãy giới hạn định dạng video và dung lượng tối đa trong cài đặt preset Cloudinary.</p>
+            </details>
+            <p id="settingsStatus" class="status-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card upload-card" aria-labelledby="uploadTitle">
+            <div class="section-title-row">
+              <div>
+                <p class="eyebrow">BƯỚC 2 · THÊM KHOẢNH KHẮC</p>
+                <h2 id="uploadTitle">Tải video lên</h2>
+              </div>
+              <span class="step-number">02</span>
+            </div>
+            <form id="uploadForm">
+              <label class="dropzone" for="videoFile">
+                <span class="upload-icon" aria-hidden="true">↑</span>
+                <span class="dropzone-title">Chọn video từ thiết bị</span>
+                <span class="dropzone-copy">MP4, MOV hoặc định dạng video được Cloudinary hỗ trợ</span>
+                <span id="selectedFile" class="selected-file">Chưa chọn tệp</span>
+              </label>
+              <input id="videoFile" name="videoFile" type="file" accept="video/*" hidden required>
+              <button id="uploadButton" class="button button-primary upload-button" type="submit">Tải video &amp; tạo QR <span aria-hidden="true">↗</span></button>
+            </form>
+            <div id="uploadProgress" class="progress-wrap" hidden>
+              <div class="progress-label"><span id="progressLabel">Đang tải video lên…</span><span id="progressValue">0%</span></div>
+              <progress id="progressBar" max="100" value="0">0%</progress>
+            </div>
+            <p id="uploadStatus" class="status-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="library-section" aria-labelledby="libraryTitle">
+            <div class="library-heading">
+              <div>
+                <p class="eyebrow">BỘ SƯU TẬP CỦA BẠN</p>
+                <h2 id="libraryTitle">Video &amp; mã QR</h2>
+              </div>
+              <span id="videoCount" class="count-pill">0 video</span>
+            </div>
+            <p class="library-intro">Mỗi video có một đường dẫn riêng. Quét mã để mở video trên điện thoại.</p>
+            <div id="emptyLibrary" class="empty-state">
+              <span class="empty-icon" aria-hidden="true">▧</span>
+              <p>Chưa có video nào trong album.</p>
+              <span>Tải video đầu tiên để tạo mã QR kỷ niệm.</span>
+            </div>
+            <div id="videoLibrary" class="video-library"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span>album.qr</span>
+        <span>Được làm để lưu giữ những điều đáng nhớ.</span>
+      </footer>
+    </div>
+  </body>
+</html>
