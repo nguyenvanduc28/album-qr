@@ -262,6 +262,7 @@ function showVideoViewer() {
   const hero = document.querySelector(".hero");
   const videoElement = document.querySelector("#memoryVideo");
   const viewerMessage = document.querySelector("#viewerMessage");
+  document.body.classList.add("viewer-mode");
   viewer.hidden = false;
   manager.hidden = true;
   hero.hidden = true;
