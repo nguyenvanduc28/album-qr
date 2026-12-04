@@ -21,6 +21,8 @@ Video được tải theo từng phần bằng YouTube resumable upload, hỗ tr
 
 Tài khoản YouTube cần được xác minh để tải video dài hơn 15 phút. Giới hạn tối đa của YouTube Data API là 256 GiB mỗi video; giới hạn thời lượng và quota của YouTube vẫn được áp dụng.
 
+Quota mặc định của project là 100 lần tải video mỗi ngày; kiểm tra trang Quotas trong Google Cloud Console để xem hạn mức hiện tại của project.
+
 Video được đặt ở chế độ **Unlisted**: không xuất hiện công khai trong kết quả tìm kiếm, nhưng bất kỳ ai có link hoặc QR đều có thể xem và chia sẻ lại. Đây không phải chế độ Private. QR mở trang GitHub Pages tối giản với trình phát nhúng YouTube.
 
 Danh sách, QR và cấu hình Client ID chỉ được lưu trong trình duyệt hiện tại. Video thuộc về kênh YouTube đã cấp quyền. Xóa video khỏi danh sách chỉ xóa mục cục bộ, không xóa video trên YouTube. Nếu việc tải bị gián đoạn, giữ nguyên tab và nhấn **Tiếp tục tải lên** để kiểm tra phần YouTube đã nhận.
